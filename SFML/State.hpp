@@ -5,6 +5,7 @@ namespace NDR
 	class State
 	{
 	public:
+		virtual ~State() = default;
 		virtual void Init() = 0;
 		virtual void HandleInput() = 0;
 		virtual void Update(float deltaTime) = 0;

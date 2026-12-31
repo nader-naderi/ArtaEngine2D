@@ -1,9 +1,11 @@
 #include "StateMachine.hpp"
+#include <stdexcept>
 
 namespace NDR
 {
 	void StateMachine::AddState(StateRef newState, bool isReplacing)
 	{
+		if (!newState) throw std::invalid_argument("State cannot be null");
 		this->_isAdding = true;
 		this->_isReplacing = isReplacing;
 		this->_newState = std::move(newState);
@@ -16,15 +18,15 @@ namespace NDR
 	
 	void StateMachine::ProcessStateChanges()
 	{
-		if (this->_isRemoving && !this->_states.empty())
+		if (this->_isRemoving)
 		{
-			this->_states.pop();
+			this->_isRemoving = false;
+			if (!this->_states.empty()) this->_states.pop();
 			if (!this->_states.empty())
 			{
 				this->_states.top()->Resume();
 			}
 
-			this->_isRemoving = false;
 		}
 
 		if (this->_isAdding)
@@ -48,6 +50,7 @@ namespace NDR
 	
 	StateRef& StateMachine::GetActiveState()
 	{
+		if (!HasActiveState()) throw std::logic_error("No active state");
 		return this->_states.top();
 	}
 }

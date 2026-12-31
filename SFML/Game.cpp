@@ -21,6 +21,7 @@ namespace NDR
 		while (this->_data->window.isOpen())
 		{
 			this->_data->machine.ProcessStateChanges();
+			if (!this->_data->machine.HasActiveState()) { this->_data->window.close(); break; }
 
 			newTime = this->_clock.getElapsedTime().asSeconds();
 

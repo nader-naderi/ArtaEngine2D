@@ -1,0 +1,38 @@
+name: State machine and application verification
+on:
+  push:
+    branches: [engineering/portfolio-hardening, master]
+  pull_request:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: g++ -std=c++17 -Wall -Wextra -Werror -I SFML SFML/StateMachine.cpp tests/state_machine.cpp -o state_machine_tests
+      - run: ./state_machine_tests
+  linux-application:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libsfml-dev xvfb
+      - run: g++ -std=c++17 SFML/*.cpp -o /tmp/arta -lsfml-graphics -lsfml-window -lsfml-system
+      - name: Launch splash and menu in virtual display
+        working-directory: SFML
+        shell: bash
+        run: |
+          set +e
+          timeout 8s xvfb-run -a /tmp/arta > /tmp/arta.log 2>&1
+          rc=$?
+          set -e
+          cat /tmp/arta.log
+          test "$rc" -eq 124
+          ! grep -Ei 'failed to load|segmentation fault|terminate called|aborted|failed to open' /tmp/arta.log
+  windows-build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - run: msbuild "SFML BaseEngine.sln" /p:Configuration=Release /p:Platform=x86 /p:PlatformToolset=v143
