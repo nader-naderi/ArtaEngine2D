@@ -35,4 +35,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: microsoft/setup-msbuild@v2
-      - run: msbuild "SFML BaseEngine.sln" /p:Configuration=Release /p:Platform=Win32 /p:PlatformToolset=v143
+      - run: msbuild "SFML BaseEngine.sln" /p:Configuration=Release /p:Platform=x86 /p:PlatformToolset=v143
