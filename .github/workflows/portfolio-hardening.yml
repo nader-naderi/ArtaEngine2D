@@ -1,0 +1,13 @@
+name: Portable state machine regression
+on:
+  push:
+    branches: [engineering/portfolio-hardening]
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: g++ -std=c++17 -Wall -Wextra -Werror -I SFML SFML/StateMachine.cpp tests/state_machine.cpp -o state_machine_tests
+      - run: ./state_machine_tests

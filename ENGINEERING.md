@@ -1,0 +1,3 @@
+# Portfolio hardening
+Isolated from historical master. Initializes deferred-transition flags, consumes removal on an empty stack, rejects null state, guards empty access and exits the application loop if no active state remains. Adds a virtual destructor to the polymorphic base class, ensuring state destruction through unique_ptr.
+Portable regression: `g++ -std=c++17 -Wall -Wextra -Werror -I SFML SFML/StateMachine.cpp tests/state_machine.cpp -o state_machine_tests && ./state_machine_tests`. Compiles real state machine source without SFML. Windows v142/SFML GUI build and application run remain unverified.
